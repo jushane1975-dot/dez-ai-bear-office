@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dez Digital Workspace // Walking AI Bear Agents</title>
+<style>
+  :root {
+    --pink-main: #ec4899;
+    --pink-dark: #be185d;
+    --pink-soft: #fdf2f8;
+    --pink-border: #f9a8d4;
+
+    --blue-main: #1e3a8a;
+    --blue-mid: #1d4ed8;
+    --blue-soft: #eff6ff;
+
+    --red-main: #dc2626;
+    --red-dark: #991b1b;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #fce7f3 0%, #eff6ff 50%, #ffe4e6 100%);
+    color: #1e293b;
+    padding: 16px;
+  }
+  .window {
+    max-width: 1150px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 2px solid var(--pink-border);
+    border-radius: 20px;
+    box-shadow: 0 18px 42px rgba(190, 24, 93, 0.14);
+    overflow: hidden;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 20px;
+    background: linear-gradient(90deg, var(--pink-soft) 0%, #ffffff 55%, var(--blue-soft) 100%);
+    border-bottom: 1.5px solid var(--pink-border);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dots { display: flex; gap: 7px; align-items: center; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: var(--red-main); }
+  .dot.y { background: var(--pink-main); }
+  .dot.g { background: var(--blue-main); }
+  .title {
+    font-weight: 800;
+    font-size: 14px;
+    margin-left: 8px;
+    letter-spacing: 0.4px;
+    color: var(--blue-main);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--pink-soft);
+    color: var(--pink-dark);
+    border: 1.5px solid var(--pink-border);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pulse {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--pink-main);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(236, 72, 153, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+  }
+
+  .office-map {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    background-color: #fffafc;
+    background-image:
+      linear-gradient(to right, #fce7f3 1px, transparent 1px),
+      linear-gradient(to bottom, #fce7f3 1px, transparent 1px);
+    background-size: 36px 36px;
+    overflow: hidden;
+  }
+
+  .zone {
+    position: absolute;
+    border-radius: 16px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.95);
+  }
+  .zone-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-block;
+    letter-spacing: 0.4px;
+  }
+
+  .zone-painting {
+    top: 18px; left: 18px; width: 45%; height: 225px;
+    border: 2.5px solid var(--blue-main);
+    background: linear-gradient(180deg, var(--blue-soft) 0%, #ffffff 100%);
+    box-shadow: 0 6px 0 var(--blue-main);
+  }
+  .zone-painting .zone-label {
+    background: var(--blue-main);
+    color: #ffffff;
+    border-bottom: 2px solid var(--red-main);
+  }
+
+  .zone-playnest {
+    top: 18px; right: 27.5%; width: 23.5%; height: 225px;
+    border: 2.5px solid var(--red-main);
+    background: linear-gradient(180deg, var(--red-soft) 0%, #ffffff 100%);
+    box-shadow: 0 6px 0 var(--red-main);
+  }
+  .zone-playnest .zone-label {
+    background: var(--red-main);
+    color: #ffffff;
+  }
+
+  .zone-glow {
+    top: 18px; right: 18px; width: 24%; height: 225px;
+    border: 2.5px solid var(--pink-main);
+    background: linear-gradient(180deg, var(--pink-soft) 0%, #ffffff 100%);
+    box-shadow: 0 6px 0 var(--pink-main);
+  }
+  .zone-glow .zone-label {
+    background: var(--pink-main);
+    color: #ffffff;
+  }
+
+  .desk-prop {
+    position: absolute;
+    bottom: 14px;
+    background: #ffffff;
+    border: 1.5px solid var(--pink-border);
+    border-radius: 10px;
+    padding: 4px 10px;
+    font-size: 15px;
+    box-shadow: 0 3px 0 var(--pink-border);
+  }
+
+  .zone-meeting {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 68%;
+    height: 225px;
+    border: 2.5px dashed var(--pink-main);
+    background: linear-gradient(180deg, var(--pink-soft) 0%, #ffffff 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .zone-meeting .zone-label {
+    background: var(--pink-dark);
+    color: #ffffff;
+    align-self: flex-start;
+  }
+  .conference-table {
+    margin-top: 52px;
+    width: 330px;
+    height: 78px;
+    background: linear-gradient(90deg, var(--blue-soft), var(--pink-soft), var(--red-soft));
+    border: 2.5px solid var(--blue-main);
+    border-radius: 40px;
+    box-shadow: 0 7px 0 var(--blue-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--blue-main);
+    letter-spacing: 0.5px;
+  }
+
+  .bear-agent {
+    position: absolute;
+    width: 175px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: left 1.8s cubic-bezier(0.34, 1.35, 0.64, 1), top 1.8s cubic-bezier(0.34, 1.35, 0.64, 1);
+    z-index: 10;
+    cursor: pointer;
+  }
+  .speech-bubble {
+    background: #ffffff;
+    border: 1.5px solid var(--pink-main);
+    border-radius: 12px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #1e293b;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(236, 72, 153, 0.14);
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px 6px 0;
+    border-style: solid;
+    border-color: var(--pink-main) transparent transparent;
+  }
+  .bear-sprite {
+    font-size: 36px;
+    line-height: 1;
+    user-select: none;
+    filter: drop-shadow(0 4px 3px rgba(190, 24, 93, 0.2));
+    animation: idleBob 2s ease-in-out infinite;
+  }
+  .bear-agent.walking .bear-sprite {
+    animation: waddle 0.32s ease-in-out infinite alternate;
+  }
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes waddle {
+    0% { transform: translateY(0) rotate(-10deg) scale(1.06); }
+    100% { transform: translateY(-7px) rotate(10deg) scale(1.06); }
+  }
+  .bear-tag {
+    margin-top: 3px;
+    background: var(--blue-main);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-pink { background: var(--pink-dark); }
+  .tag-red { background: var(--red-main); }
+
+  .controls {
+    padding: 14px 20px;
+    background: linear-gradient(90deg, #ffffff 0%, var(--pink-soft) 100%);
+    border-top: 1.5px solid var(--pink-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    border: 1.5px solid var(--pink-border);
+    background: #ffffff;
+    color: var(--pink-dark);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button:hover { background: var(--pink-soft); }
+  button.meet {
+    background: var(--pink-main);
+    color: #ffffff;
+    border-color: var(--pink-main);
+    box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+  }
+  button.meet:hover { background: var(--pink-dark); }
+  button.lead {
+    background: var(--red-main);
+    color: #ffffff;
+    border-color: var(--red-main);
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+  }
+  button.lead:hover { background: var(--red-dark); }
+
+  .stats-row {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .stats-row span b { color: var(--blue-main); }
+  .stats-row span b.red { color: var(--red-main); }
+  .stats-row span b.pink { color: var(--pink-dark); }
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="topbar">
+    <div class="dots">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="title">DEZ DIGITAL WORKSPACE // WALKING AI BEAR AGENTS</span>
+    </div>
+    <div class="status-pill">
+      <span class="pulse"></span>
+      <span id="systemStatus">DESK MODE: ALL BEARS WORKING</span>
+    </div>
+  </div>
+
+  <div class="office-map" id="officeMap">
+    <div class="zone zone-painting">
+      <span class="zone-label">JS House Painting Services</span>
+      <div class="desk-prop" style="left: 55px;">💻 🎨 🪜</div>
+      <div class="desk-prop" style="right: 55px;">📍 🖥️ 📋</div>
+    </div>
+
+    <div class="zone zone-playnest">
+      <span class="zone-label">PlayNest &amp; eBooks</span>
+      <div class="desk-prop" style="left: 50%; transform: translateX(-50%);">📖 🖍️ 🎨</div>
+    </div>
+
+    <div class="zone zone-glow">
+      <span class="zone-label">Glow &amp; Style PH</span>
+      <div class="desk-prop" style="left: 50%; transform: translateX(-50%);">💄 📱 🎥</div>
+    </div>
+
+    <div class="zone zone-meeting">
+      <span class="zone-label">Central Automation &amp; Huddle Room</span>
+      <div class="conference-table">✨ TEAM BRIEFING TABLE ✨</div>
+    </div>
+
+    <div class="bear-agent" id="bear1" onclick="cycleBearBubble(1)">
+      <div class="speech-bubble" id="bubble1">Checking Davao repainting quote...</div>
+      <div class="bear-sprite">🐻</div>
+      <div class="bear-tag">Bear Gary Jr. (Quotes)</div>
+    </div>
+
+    <div class="bear-agent" id="bear2" onclick="cycleBearBubble(2)">
+      <div class="speech-bubble" id="bubble2">Drafting Mon/Wed/Fri GBP post...</div>
+      <div class="bear-sprite">🧸</div>
+      <div class="bear-tag">Bear Lokal (Local SEO)</div>
+    </div>
+
+    <div class="bear-agent" id="bear3" onclick="cycleBearBubble(3)">
+      <div class="speech-bubble" id="bubble3">Dream Big, Little Boy! &amp; Busy Book</div>
+      <div class="bear-sprite">🐼</div>
+      <div class="bear-tag tag-red">Bear PlayNest (eBooks)</div>
+    </div>
+
+    <div class="bear-agent" id="bear4" onclick="cycleBearBubble(4)">
+      <div class="speech-bubble" id="bubble4">Writing TikTok affiliate hook...</div>
+      <div class="bear-sprite">🐻‍❄️</div>
+      <div class="bear-tag tag-pink">Bear Glow (Affiliate)</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button class="meet" onclick="callMeeting()">📢 Call Team Meeting</button>
+      <button onclick="backToDesks()">💻 Back to Desks</button>
+      <button class="lead" onclick="triggerNewLeadHuddle()">⚡ New Lead Alert</button>
+    </div>
+    <div class="stats-row">
+      <span>Active Bears: <b class="pink">4/4</b></span>
+      <span>Painting Leads: <b id="leadCount">3</b></span>
+      <span>Telegram Drafts: <b class="red" id="draftCount">12</b></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const positions = {
+    desk: {
+      1: { left: '5%',  top: '68px' },
+      2: { left: '26%', top: '68px' },
+      3: { left: '51%', top: '68px' },
+      4: { left: '76%', top: '68px' }
+    },
+    meeting: {
+      1: { left: '19%', top: '325px' },
+      2: { left: '34%', top: '285px' },
+      3: { left: '51%', top: '285px' },
+      4: { left: '66%', top: '325px' }
+    }
+  };
+
+  const deskLines = {
+    1: ["Checking Davao repainting quote...", "Computing primer & masilya estimate...", "Quote draft sent to Telegram!"],
+    2: ["Drafting Mon/Wed/Fri GBP post...", "Optimizing Toril & Davao keywords...", "GBP update ready for review!"],
+    3: ["Dream Big, Little Boy! & Busy Book", "Sending PlayNest interactive preview...", "Logging new eBook buyer inquiry!"],
+    4: ["Writing TikTok affiliate hook...", "Preparing pinned comment product link...", "Glow & Style PH script ready!"]
+  };
+
+  const meetingLines = {
+    1: "Reporting: 1 new Davao repainting lead!",
+    2: "Reporting: GBP scheduled for Mon/Wed/Fri!",
+    3: "Reporting: eBook & Busy Book inquiries up!",
+    4: "Reporting: 3 new TikTok affiliate scripts!"
+  };
+
+  const bubbleIdx = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  let isMeeting = false;
+
+  function moveBears(target, customTextMap = null) {
+    [1, 2, 3, 4].forEach(id => {
+      const el = document.getElementById('bear' + id);
+      const bubble = document.getElementById('bubble' + id);
+      el.classList.add('walking');
+      el.style.left = positions[target][id].left;
+      el.style.top = positions[target][id].top;
+
+      if (customTextMap && customTextMap[id]) {
+        bubble.textContent = customTextMap[id];
+      }
+
+      setTimeout(() => {
+        el.classList.remove('walking');
+      }, 1850);
+    });
+  }
+
+  function callMeeting() {
+    isMeeting = true;
+    document.getElementById('systemStatus').textContent = "TEAM MEETING IN PROGRESS (HUDDLE ROOM)";
+    moveBears('meeting', meetingLines);
+  }
+
+  function backToDesks() {
+    isMeeting = false;
+    document.getElementById('systemStatus').textContent = "DESK MODE: ALL BEARS WORKING";
+    const resetTexts = {};
+    [1, 2, 3, 4].forEach(id => resetTexts[id] = deskLines[id][0]);
+    moveBears('desk', resetTexts);
+  }
+
+  function triggerNewLeadHuddle() {
+    const leads = document.getElementById('leadCount');
+    const drafts = document.getElementById('draftCount');
+    leads.textContent = parseInt(leads.textContent) + 1;
+    drafts.textContent = parseInt(drafts.textContent) + 1;
+
+    isMeeting = true;
+    document.getElementById('systemStatus').textContent = "🚨 NEW LEAD HUDDLE -> DRAFTING TELEGRAM ALERT";
+    moveBears('meeting', {
+      1: "🚨 New Davao painting inquiry arrived!",
+      2: "Checking client location & GBP source...",
+      3: "Cross-promoting digital home guide...",
+      4: "Sending summary to Dez on Telegram!"
+    });
+  }
+
+  function cycleBearBubble(id) {
+    if (isMeeting) return;
+    bubbleIdx[id] = (bubbleIdx[id] + 1) % deskLines[id].length;
+    document.getElementById('bubble' + id).textContent = deskLines[id][bubbleIdx[id]];
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    [1, 2, 3, 4].forEach(id => {
+      const el = document.getElementById('bear' + id);
+      el.style.left = positions.desk[id].left;
+      el.style.top = positions.desk[id].top;
+    });
+  });
+</script>
+
+</body>
+</html>
